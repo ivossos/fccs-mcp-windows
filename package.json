@@ -1,0 +1,39 @@
+{
+  "name": "gt33ttt3",
+  "version": "0.1.0",
+  "description": "MCP server for Oracle EPM Cloud FCCS",
+  "main": "dist/index.js",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "start:web": "node dist/web.js",
+    "dev": "tsc --watch",
+    "test": "node --test"
+  },
+  "keywords": [
+    "mcp",
+    "oracle",
+    "fccs",
+    "epm"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^0.6.0",
+    "axios": "^1.6.0",
+    "date-fns": "^4.1.0",
+    "docx": "^9.5.1",
+    "dotenv": "^16.3.0",
+    "express": "^5.1.0",
+    "zod": "^3.22.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.5",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  }
+}

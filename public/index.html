@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FCCS Data Query Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 5px;
+            display: none;
+        }
+        .results.show {
+            display: block;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #667eea;
+            color: white;
+        }
+        tr:hover {
+            background: #f0f0f0;
+        }
+        .error {
+            color: #e74c3c;
+            padding: 10px;
+            background: #ffe6e6;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        .example {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-size: 12px;
+        }
+        .example code {
+            background: #fff;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 FCCS Data Query Tool</h1>
+        <p class="subtitle">Query financial data from Oracle FCCS easily</p>
+        
+        <form id="queryForm">
+            <div class="row">
+                <div class="form-group">
+                    <label for="accounts">Accounts (comma-separated):</label>
+                    <input type="text" id="accounts" value="10110,10100,10210,10310" placeholder="10110,10100,10210">
+                </div>
+                <div class="form-group">
+                    <label for="periods">Periods (comma-separated):</label>
+                    <input type="text" id="periods" value="Jan,Feb,Mar,Apr,May,Jun,Jul,Aug" placeholder="Jan,Feb,Mar">
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="form-group">
+                    <label for="venturiEntity">Venturi Entity:</label>
+                    <input type="text" id="venturiEntity" value="BPS" placeholder="BPS">
+                </div>
+                <div class="form-group">
+                    <label for="currency">Currency:</label>
+                    <select id="currency">
+                        <option value="Entity Currency" selected>Entity Currency</option>
+                        <option value="USD">USD</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="form-group">
+                    <label for="year">Year:</label>
+                    <input type="text" id="year" value="FY24" placeholder="FY24">
+                </div>
+                <div class="form-group">
+                    <label for="scenario">Scenario:</label>
+                    <select id="scenario">
+                        <option value="Actual" selected>Actual</option>
+                        <option value="Budget">Budget</option>
+                        <option value="Forecast">Forecast</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button type="submit" id="submitBtn">Query Data</button>
+        </form>
+        
+        <div id="loading" class="loading" style="display: none;">
+            Loading data...
+        </div>
+        
+        <div id="error" class="error" style="display: none;"></div>
+        
+        <div id="results" class="results"></div>
+        
+        <div class="example">
+            <strong>💡 Example API Usage:</strong><br>
+            <strong>GET:</strong> <code>http://localhost:3000/api/data?accounts=10110,10100&periods=Jan,Feb&venturiEntity=BPS</code><br>
+            <strong>POST:</strong> Send JSON to <code>http://localhost:3000/api/data</code> with body: <code>{"accounts": ["10110"], "periods": ["Jan"], "venturiEntity": "BPS"}</code>
+        </div>
+        
+        <div style="margin-top: 30px; padding: 20px; background: #f9f9f9; border-radius: 5px;">
+            <h2>📋 Account Codes Reference</h2>
+            <details>
+                <summary style="cursor: pointer; font-weight: bold; margin-bottom: 10px;">Click to view account descriptions</summary>
+                <div style="margin-top: 15px; font-size: 13px;">
+                    <h3>Cash Accounts (10000 series)</h3>
+                    <ul>
+                        <li><strong>10100</strong> - Cash (Parent)</li>
+                        <li><strong>10110</strong> - Cash in Bank</li>
+                        <li><strong>10111</strong> - Operating</li>
+                        <li><strong>10112</strong> - Payroll</li>
+                        <li><strong>10120</strong> - Petty Cash</li>
+                    </ul>
+                    
+                    <h3>Accounts Receivable (10200 series)</h3>
+                    <ul>
+                        <li><strong>10200</strong> - Accounts Receivable (Parent)</li>
+                        <li><strong>10210</strong> - Trade Receivables</li>
+                        <li><strong>10220</strong> - Allowance for Doubtful Accounts (contra)</li>
+                    </ul>
+                    
+                    <h3>Inventory Accounts (10300 series)</h3>
+                    <ul>
+                        <li><strong>10300</strong> - Inventory (Parent)</li>
+                        <li><strong>10310</strong> - Inventory for Sale</li>
+                        <li><strong>10320</strong> - Unbilled Inventory Sales</li>
+                        <li><strong>10340</strong> - Consignment Inventory</li>
+                        <li><strong>10350</strong> - Prepaid Inventory</li>
+                        <li><strong>10360</strong> - Inventory in Transit</li>
+                        <li><strong>10370</strong> - Inter Branch Exchange</li>
+                        <li><strong>10380</strong> - Inventory Reserve (contra)</li>
+                    </ul>
+                    <p style="margin-top: 10px; color: #666; font-size: 12px;">
+                        See <code>ACCOUNT_CODES_REFERENCE.md</code> for full details.
+                    </p>
+                </div>
+            </details>
+        </div>
+    </div>
+    
+    <script>
+        const form = document.getElementById('queryForm');
+        const resultsDiv = document.getElementById('results');
+        const errorDiv = document.getElementById('error');
+        const loadingDiv = document.getElementById('loading');
+        
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const accounts = document.getElementById('accounts').value.split(',').map(a => a.trim());
+            const periods = document.getElementById('periods').value.split(',').map(p => p.trim());
+            const venturiEntity = document.getElementById('venturiEntity').value;
+            const currency = document.getElementById('currency').value;
+            const year = document.getElementById('year').value;
+            const scenario = document.getElementById('scenario').value;
+            
+            errorDiv.style.display = 'none';
+            resultsDiv.classList.remove('show');
+            loadingDiv.style.display = 'block';
+            
+            try {
+                const response = await fetch('/api/data', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        accounts,
+                        periods,
+                        venturiEntity,
+                        currency,
+                        year,
+                        scenario
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (!data.success) {
+                    throw new Error(data.error || 'Unknown error');
+                }
+                
+                // Parse the data
+                const dataText = JSON.parse(data.data.content[0].text);
+                const rows = dataText.rows || [];
+                const columns = dataText.columns || [];
+                
+                // Build table
+                let html = '<h2>Results</h2><table><thead><tr><th>Account</th>';
+                columns.forEach(col => {
+                    col.forEach(period => {
+                        html += `<th>${period}</th>`;
+                    });
+                });
+                html += '</tr></thead><tbody>';
+                
+                rows.forEach(row => {
+                    html += `<tr><td><strong>${row.headers[0]}</strong></td>`;
+                    row.data.forEach(value => {
+                        const formatted = value ? parseFloat(value).toLocaleString('en-US', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        }) : 'N/A';
+                        html += `<td>${formatted}</td>`;
+                    });
+                    html += '</tr>';
+                });
+                
+                html += '</tbody></table>';
+                resultsDiv.innerHTML = html;
+                resultsDiv.classList.add('show');
+                
+            } catch (error) {
+                errorDiv.textContent = `Error: ${error.message}`;
+                errorDiv.style.display = 'block';
+            } finally {
+                loadingDiv.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
+
